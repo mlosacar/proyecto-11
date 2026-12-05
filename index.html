@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Proyecto 11">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Proyecto 11</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, for a 10-year-old who likes things grown-up and minimal
+   IDEA a Lego building-instructions booklet: numbered steps, parts callouts, one build growing
+   PICTURE a brick tower that gains one 2x4 brick per finished workout, ghost outlines for the rest
+   COLOUR black ground, white ink, orange (Base), blue (Fuerza), light grey (Motor); fixed night palette
+   TYPE Archivo 800 + Archivo
+   LAYOUT laptop: tower sticky left, today's build steps right; phone: title, tower, stats, steps */
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#f3f3f1;--mut:#9a9a96;--line:#2a2a2c;--card:#151517;--or:#ff6a13;--bl:#2f6bff;--gr:#d9d9d4}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px,env(safe-area-inset-right,0px)) clamp(20px,3vw,40px) max(5vw,16px,env(safe-area-inset-left,0px))}
+header.band{padding-top:max(clamp(20px,3vw,40px),env(safe-area-inset-top,0px))}
+footer.band{padding-bottom:max(clamp(20px,3vw,40px),env(safe-area-inset-bottom,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px}
+h1{font-size:clamp(34px,5vw,52px)}
+.sub{color:var(--mut);margin:6px 0 0}
+.count{text-align:right}
+.count b{display:block;font-size:clamp(40px,6vw,64px);line-height:1;color:var(--or);font-variant-numeric:tabular-nums}
+.count span{color:var(--mut);white-space:nowrap}
+main .wrap{display:grid;gap:clamp(20px,3vw,40px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.left{position:sticky;top:16px;align-self:start}}
+.fig{position:relative;height:clamp(300px,46vw,460px);background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.drop{animation:drop .7s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes drop{from{transform:translateY(-420px)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.drop{animation:none}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:12px}
+.stats div{background:var(--bg);padding:12px 14px}
+.stats b{display:block;font-size:28px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{color:var(--mut);font-size:14px}
+.note{color:var(--mut);font-size:14px;margin:10px 0 0}
+.sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.set{text-align:left;padding:14px;border:2px solid var(--line);border-radius:6px;background:var(--card);min-height:44px}
+.set[aria-pressed=true]{border-color:var(--c)}
+.set i{display:block;width:28px;height:14px;background:var(--c);border-radius:2px;margin-bottom:10px;box-shadow:inset 0 3px 0 rgba(255,255,255,.25)}
+.set b{display:block;font-size:20px;font-weight:800;line-height:1.1}
+.set span{color:var(--mut);font-size:14px}
+.parts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 6px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;font-size:14px;color:var(--mut)}
+.parts em{font-style:normal;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:2px 8px}
+ol.steps{list-style:none;margin:0;padding:0}
+.step{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}
+.num{width:56px;height:56px;border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center;font-size:28px;font-weight:800}
+.step.done .num{background:var(--c);border-color:var(--c);color:#0b0b0c}
+.step h3{font-size:20px}
+.dose{font-size:26px;font-weight:800;margin:2px 0;white-space:nowrap}
+.tip{color:var(--mut);margin:0 0 10px;max-width:60ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stud{width:44px;height:44px;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--mut)}
+.stud[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#0b0b0c;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.timer{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer.run{background:var(--ink);color:var(--bg)}
+.go{width:100%;min-height:56px;margin-top:20px;border-radius:6px;background:var(--c);color:#0b0b0c;font-weight:800;font-size:18px}
+.go:disabled{opacity:.35;cursor:not-allowed}
+.done-msg{margin-top:12px;font-weight:600;min-height:1.5em}
+section.more{border-top:1px solid var(--line)}
+.grid3{display:grid;gap:clamp(20px,3vw,40px);grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+h2{font-size:24px;margin-bottom:12px}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.log i{width:20px;height:10px;border-radius:2px;flex:none}
+.log time{margin-left:auto;color:var(--mut);white-space:nowrap;font-size:14px}
+.link{color:var(--mut);text-decoration:underline;min-height:44px;padding:0}
+.week{list-style:none;margin:0;padding:0}
+.week li{display:grid;grid-template-columns:4.5em minmax(0,1fr);padding:8px 0;border-bottom:1px solid var(--line)}
+.week b{white-space:nowrap}
+.rules{margin:0;padding-left:1.2em}
+.rules li{margin-bottom:8px}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:600px){.sets{grid-template-columns:minmax(0,1fr)}.set{display:flex;gap:12px;align-items:center}.set i{margin:0}.count{text-align:left}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><h1>Proyecto 11</h1><p class="sub">Un bloque por cada entrenamiento. La torre se termina antes del cumpleaños.</p></div>
+  <div class="count"><b id="days">–</b><span id="dlabel">días para los 11</span></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <div class="left">
+    <div class="fig" id="fig" role="img" aria-label="Torre de bloques"><svg id="tower"></svg></div>
+    <div class="stats">
+      <div><b id="sBricks">0</b><span>bloques de 21</span></div>
+      <div><b id="sWeek">0/3</b><span>esta semana</span></div>
+      <div><b id="sLvl">1</b><span>nivel</span></div>
+    </div>
+    <p class="note" id="lvlNote">Cada 6 bloques sube el nivel y las repeticiones aumentan un poco.</p>
+  </div>
+
+  <div class="right">
+    <h2>Construcción de hoy</h2>
+    <div class="sets" id="sets"></div>
+    <div class="parts" id="parts"></div>
+    <ol class="steps" id="steps"></ol>
+    <button class="go" id="go" disabled>Colocar bloque</button>
+    <p class="done-msg" id="msg" aria-live="polite"></p>
+  </div>
+</div></main>
+
+<section class="band more"><div class="wrap grid3">
+  <div>
+    <h2>Plan de la semana</h2>
+    <ul class="week">
+      <li><b>Lunes</b><span>Base · cuerpo completo</span></li>
+      <li><b>Miércoles</b><span>Fuerza · mancuernas y liga</span></li>
+      <li><b>Viernes</b><span>Motor · elíptica y caminadora</span></li>
+      <li><b>Libre</b><span>Bici, fútbol, nadar o caminar: también cuenta como descanso activo</span></li>
+    </ul>
+  </div>
+  <div>
+    <h2>Reglas del constructor</h2>
+    <ol class="rules">
+      <li>Técnica antes que peso. Mancuernas de 1 a 2 kg y sólo subir cuando 2 series salen limpias.</li>
+      <li>Descansa 45 a 60 segundos entre series y toma agua.</li>
+      <li>Cansancio sí, dolor no. Si algo duele de forma aguda, se para ese ejercicio.</li>
+      <li>Siempre entrenan juntos: papá hace la misma rutina a su lado.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>Bitácora</h2>
+    <ul class="log" id="log"></ul>
+    <button class="link" id="undo" hidden>Quitar el último bloque</button>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap" id="saveNote">Guardado en este celular.</div></footer>
+
+<script>
+{
+const SETS=[
+ {id:'A',name:'Base',c:'var(--or)',hex:'#ff6a13',time:'20 min',parts:['Tapete','Caminadora'],steps:[
+  {n:'Calentar en caminadora',t:300,s:1,fix:1,tip:'Caminar rápido, sin correr. Buen momento para platicar.'},
+  {n:'Sentadillas',r:10,s:2,tip:'Como si te sentaras en una silla invisible. Talones pegados al piso.'},
+  {n:'Lagartijas en pared o con rodillas',r:8,s:2,tip:'Cuerpo recto como una tabla. Si en la pared salen fáciles, pasa a rodillas en el tapete.'},
+  {n:'Puente de glúteo',r:12,s:2,tip:'Acostado, pies apoyados. Sube la cadera y aprieta 2 segundos arriba.'},
+  {n:'Plancha',t:20,s:2,tip:'Antebrazos en el piso, ombligo hacia adentro, sin dejar caer la cadera.'},
+  {n:'Abdominales cortos',r:10,s:2,tip:'Sube sólo los hombros con la mirada al techo. Las manos no jalan la cabeza.'}]},
+ {id:'B',name:'Fuerza',c:'var(--bl)',hex:'#2f6bff',time:'25 min',parts:['2 mancuernas de 1–2 kg','Liga ligera','Banca'],steps:[
+  {n:'Calentar en elíptica',t:240,s:1,fix:1,tip:'Ritmo suave, que puedas hablar sin jadear.'},
+  {n:'Sentadilla con mancuerna al pecho',r:10,s:2,tip:'Una mancuerna abrazada al pecho, codos hacia abajo.'},
+  {n:'Remo con mancuerna en banca',r:10,s:2,tip:'Por brazo. Rodilla y mano en la banca, jala el codo hacia la cadera.'},
+  {n:'Press de hombros sentado',r:10,s:2,tip:'Espalda pegada al respaldo. Sube sin trabar los codos.'},
+  {n:'Separar la liga',r:12,s:2,tip:'Brazos estirados al frente, abre la liga hasta el pecho juntando omóplatos.'},
+  {n:'Bicho muerto',r:8,s:2,tip:'Por lado. Boca arriba, estira brazo y pierna contrarios sin despegar la espalda baja.'}]},
+ {id:'C',name:'Motor',c:'var(--gr)',hex:'#d9d9d4',time:'20 min',parts:['Elíptica','Caminadora','Tapete'],steps:[
+  {n:'Elíptica',t:240,s:1,fix:1,tip:'Empieza suave y acelera el último minuto.'},
+  {n:'Saltos de tijera',r:20,s:2,tip:'Aterriza suave, en la punta de los pies.'},
+  {n:'Escaladores',t:20,s:2,tip:'Posición de lagartija, rodillas al pecho alternando, sin prisa.'},
+  {n:'Zancadas caminando',r:8,s:2,tip:'Por pierna. Paso largo, la rodilla de atrás casi toca el piso.'},
+  {n:'Caminadora con inclinación',t:300,s:1,fix:1,tip:'Inclinación 3 a 5, caminando. Sin agarrarse del pasamanos.'},
+  {n:'Estirar',t:120,s:1,fix:1,tip:'Piernas, espalda y hombros. 20 segundos cada uno, respirando lento.'}]}];
+const GOAL=21,BDAY=new Date(2027,0,25),KEY='proyecto11';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const parseD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+let state={log:[]},cur=null,checks={},dropIdx=-1,timers={},actx=null;
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.log))state=v}catch(e){}
+
+const level=()=>Math.min(4,1+Math.floor(state.log.length/6));
+const dose=st=>{const L=level()-1;if(st.r)return{r:st.r+L*2};return{t:st.fix?st.t:st.t+L*5}};
+const fmt=t=>t>=60?(Math.floor(t/60)+':'+String(t%60).padStart(2,'0')):t+' s';
+
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+  }
+
+function countdown(){
+  const n=Math.round((BDAY-parseD(today()))/864e5);
+  if(n>0){$('days').textContent=n;$('dlabel').textContent=n===1?'día para los 11':'días para los 11'}
+  else{$('days').textContent='11';$('dlabel').textContent='¡Feliz cumpleaños, constructor!'}
+}
+
+function drawTower(){
+  const s=$('tower'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const rows=7,per=3,pad=18,plate=18;
+  const bw=Math.min((W-pad*2)/(per+.5),((H-pad*2-plate-12)/rows)*2.4),bh=bw/2.4,sd=bh*.2;
+  const tw=bw*(per+.5),x0=(W-tw)/2,yb=H-pad-plate;
+  const col=i=>{const e=state.log[i];return e?(SETS.find(x=>x.id===e.set)||SETS[0]).hex:null};
+  let o='';
+  o+=`<rect x="${x0-10}" y="${yb}" width="${tw+20}" height="${plate}" rx="3" fill="#232326"/>`;
+  for(let k=0;k<Math.floor((tw+20)/(bw/4));k++)o+=`<rect x="${x0-10+k*bw/4+bw/8-sd*.9}" y="${yb-sd*.6}" width="${sd*1.8}" height="${sd*.6}" fill="#2c2c30"/>`;
+  for(let i=0;i<GOAL;i++){
+    const r=Math.floor(i/per),c=i%per,x=x0+c*bw+(r%2?bw/2:0),y=yb-(r+1)*bh,f=col(i);
+    if(!f){o+=`<rect x="${x+3}" y="${y+3}" width="${bw-6}" height="${bh-6}" rx="3" fill="none" stroke="#3a3a3e" stroke-dasharray="5 5"/>`;continue}
+    let b=`<rect x="${x+1}" y="${y+1}" width="${bw-2}" height="${bh-2}" rx="2" fill="${f}"/>`+
+      `<rect x="${x+bw-bw*.08-1}" y="${y+1}" width="${bw*.08}" height="${bh-2}" fill="#000" opacity=".22"/>`+
+      `<rect x="${x+1}" y="${y+1}" width="${bw-2}" height="${bh*.1}" fill="#fff" opacity=".28"/>`+
+      `<rect x="${x+1}" y="${y+bh-bh*.12-1}" width="${bw-2}" height="${bh*.12}" fill="#000" opacity=".18"/>`;
+    for(let k=0;k<4;k++){const sx=x+bw/8+k*bw/4;b+=`<rect x="${sx-sd}" y="${y-sd*.8+1}" width="${sd*2}" height="${sd*.8}" fill="${f}"/><rect x="${sx-sd}" y="${y-sd*.8+1}" width="${sd*.5}" height="${sd*.8}" fill="#fff" opacity=".3"/>`}
+    o+=i===dropIdx?`<g class="drop">${b}</g>`:b;
+  }
+  const extra=state.log.length-GOAL;
+  if(extra>0)o+=`<text x="${W/2}" y="${pad+18}" text-anchor="middle" fill="#ff6a13" font-weight="800" font-size="18">+${extra} bloques extra</text>`;
+  s.innerHTML=o;dropIdx=-1;
+}
+const ro=new ResizeObserver(drawTower);ro.observe($('fig'));
+
+function weekCount(){
+  const d=parseD(today()),dow=(d.getDay()+6)%7,mon=new Date(d);mon.setDate(d.getDate()-dow);
+  return state.log.filter(e=>parseD(e.d)>=mon).length;
+}
+
+function renderStats(){
+  const n=state.log.length,L=level();
+  $('sBricks').textContent=n;$('sWeek').textContent=weekCount()+'/3';$('sLvl').textContent=L;
+  $('lvlNote').textContent=L<4?`Faltan ${6-n%6} bloques para el nivel ${L+1}: más repeticiones y planchas más largas.`:'Nivel máximo. Ahora toca subir un poco el peso de las mancuernas.';
+  const last=state.log.slice(-8).reverse();
+  $('log').innerHTML=last.length?last.map(e=>{const st=SETS.find(x=>x.id===e.set)||SETS[0];return`<li><i style="background:${st.hex}"></i><span>${esc(st.name)}</span><time>${esc(parseD(e.d).toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'}))}</time></li>`}).join(''):'<li><span style="color:var(--mut)">Todavía no hay bloques. El primero se coloca hoy.</span></li>';
+  $('undo').hidden=!n;
+}
+
+function suggest(){const d=new Date().getDay();return d===3||d===4?'B':d===5||d===6?'C':'A'}
+
+function renderSets(){
+  $('sets').innerHTML=SETS.map(s=>`<button class="set" style="--c:${s.c}" aria-pressed="${cur.id===s.id}" data-id="${s.id}"><i></i><div><b>${s.name}</b><span>${s.time} · ${s.steps.length} pasos</span></div></button>`).join('');
+}
+
+function stepDone(i){const st=cur.steps[i];return(checks[i]||[]).filter(Boolean).length>=st.s}
+
+function renderSteps(){
+  document.querySelector('.right').style.setProperty('--c',cur.c);
+  $('parts').innerHTML='Piezas: '+cur.parts.map(p=>`<em>${esc(p)}</em>`).join('');
+  $('steps').innerHTML=cur.steps.map((st,i)=>{
+    const d=dose(st),ch=checks[i]||[],sets=st.s>1?st.s+' × ':'';
+    const amt=d.r?sets+d.r:sets+fmt(d.t);
+    let studs='';for(let k=0;k<st.s;k++)studs+=`<button class="stud" data-i="${i}" data-k="${k}" aria-pressed="${!!ch[k]}" aria-label="Serie ${k+1} lista">${k+1}</button>`;
+    const tm=d.t?`<button class="timer${timers[i]?' run':''}" data-i="${i}" data-t="${d.t}">${timers[i]?fmt(timers[i].left):'Iniciar '+fmt(d.t)}</button>`:'';
+    return`<li class="step${stepDone(i)?' done':''}"><div class="num">${i+1}</div><div><h3>${esc(st.n)}</h3><div class="dose">${amt}</div><p class="tip">${esc(st.tip)}</p><div class="row">${studs}${tm}</div></div></li>`;
+  }).join('');
+  const all=cur.steps.every((_,i)=>stepDone(i));
+  $('go').disabled=!all;
+  $('go').textContent=all?'Colocar bloque de '+cur.name:'Completa los pasos para colocar el bloque';
+}
+
+function pick(id){
+  cur=SETS.find(s=>s.id===id);checks={};
+  Object.values(timers).forEach(t=>clearInterval(t.h));timers={};
+  $('msg').textContent='';renderSets();renderSteps();
+}
+
+function beep(){try{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.2,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.start();o.stop(actx.currentTime+.6)}catch(e){}}
+
+$('sets').addEventListener('click',e=>{const b=e.target.closest('.set');if(b)pick(b.dataset.id)});
+$('steps').addEventListener('click',e=>{
+  const s=e.target.closest('.stud');
+  if(s){const i=+s.dataset.i,k=+s.dataset.k;(checks[i]=checks[i]||[])[k]=!(checks[i][k]);renderSteps();return}
+  const t=e.target.closest('.timer');if(!t)return;
+  const i=+t.dataset.i;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(err){}
+  if(timers[i]){clearInterval(timers[i].h);delete timers[i];renderSteps();return}
+  timers[i]={left:+t.dataset.t};
+  timers[i].h=setInterval(()=>{
+    const T=timers[i];if(!T)return;T.left--;
+    if(T.left<=0){clearInterval(T.h);delete timers[i];beep();const ch=(checks[i]=checks[i]||[]);const k=[...Array(cur.steps[i].s).keys()].find(k=>!ch[k]);if(k!==undefined)ch[k]=true;renderSteps();return}
+    const btn=document.querySelector(`.timer[data-i="${i}"]`);if(btn)btn.textContent=fmt(T.left);
+  },1000);
+  renderSteps();
+});
+$('go').addEventListener('click',()=>{
+  state.log.push({d:today(),set:cur.id});dropIdx=state.log.length-1;save();
+  const n=state.log.length;
+  $('msg').textContent=n===GOAL?'¡Torre terminada! 21 bloques. Lo que sigue es pura ventaja.':n%6===0&&n<24?`Bloque ${n}. ¡Subiste al nivel ${level()}!`:`Bloque ${n} colocado. Buen trabajo, equipo.`;
+  checks={};renderSteps();renderStats();drawTower();
+  if(innerWidth<900)$('fig').scrollIntoView({behavior:'smooth',block:'center'});
+});
+$('undo').addEventListener('click',()=>{state.log.pop();save();renderStats();drawTower();renderSteps()});
+
+cur=SETS.find(s=>s.id===suggest());
+countdown();renderSets();renderSteps();renderStats();drawTower();
+
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
