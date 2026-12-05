@@ -389,7 +389,7 @@ function renderCal(){
     const bg=w.length?`background:${setOf(w[0].set).hex}`:'';
     o+=`<div class="day${w.length?' w':''}${ds===td?' t':''}" style="${bg}"><span>${d}${w.length>1?' ×'+w.length:''}</span><span class="ic">${x.map(e=>(XTRA.find(z=>z.k===e.k)||XTRA[0]).ic).join('')}</span></div>`}
   $('cal').innerHTML=o;
-  const wk=weeks();let full=0;Object.keys(wk).forEach(k=>{const d=parseD(k);if(d.getFullYear()===y&&d.getMonth()===m&&wk[k].n>=3)full++});
+  const wk=weeks();let full=0;Object.keys(wk).forEach(k=>{const d=parseD(k);d.setDate(d.getDate()+3);if(d.getFullYear()===y&&d.getMonth()===m&&wk[k].n>=3)full++});
   $('msum').textContent=`${nw} ${nw===1?'entrenamiento':'entrenamientos'} · ${nx} ${nx===1?'extra':'extras'} · ${full} ${full===1?'semana completa':'semanas completas'}`;
 }
 function badgeSvg(on,c){return`<svg viewBox="0 0 36 36"><rect x="3" y="9" width="30" height="24" rx="3" fill="${on?c:'none'}" stroke="${on?c:'#444'}" stroke-dasharray="${on?0:'3 3'}" stroke-width="1.5"/><rect x="8" y="4" width="8" height="5" fill="${on?c:'#333'}"/><rect x="20" y="4" width="8" height="5" fill="${on?c:'#333'}"/>${on?'<rect x="3" y="9" width="30" height="4" fill="#fff" opacity=".28"/>':''}</svg>`}
