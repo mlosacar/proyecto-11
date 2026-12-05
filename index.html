@@ -89,6 +89,14 @@ h2{font-size:24px;margin-bottom:12px}
 .rules{margin:0;padding-left:1.2em}
 .rules li{margin-bottom:8px}
 footer{color:var(--mut);font-size:14px}
+.backup{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.backup h3{font-size:18px;margin-bottom:6px}
+.backup p{color:var(--mut);font-size:14px;margin:0 0 10px}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--ink);font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg)}
+textarea{width:100%;min-height:72px;margin:10px 0;padding:10px;font:14px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;overflow-wrap:anywhere;resize:vertical}
+textarea:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#bmsg{min-height:1.5em;font-size:14px;margin:4px 0 0}
 @media(max-width:600px){.sets{grid-template-columns:minmax(0,1fr)}.set{display:flex;gap:12px;align-items:center}.set i{margin:0}.count{text-align:left}}
 </style>
 </head>
@@ -142,6 +150,15 @@ footer{color:var(--mut);font-size:14px}
     <h2>Bitácora</h2>
     <ul class="log" id="log"></ul>
     <button class="link" id="undo" hidden>Quitar el último bloque</button>
+    <div class="backup">
+      <h3>Respaldo</h3>
+      <p>Copia el código y guárdalo en un chat o en notas. En un celular nuevo, pégalo aquí y toca Restaurar.</p>
+      <div class="row"><button class="btn pri" id="bcopy">Copiar respaldo</button><button class="btn" id="bshare" hidden>Enviar</button></div>
+      <label for="rcode" class="sr" style="position:absolute;left:-9999px">Código de respaldo</label>
+      <textarea id="rcode" placeholder="Pega aquí el código de respaldo" spellcheck="false" autocomplete="off"></textarea>
+      <button class="btn" id="brest">Restaurar</button>
+      <p id="bmsg" aria-live="polite"></p>
+    </div>
   </div>
 </div></section>
 
@@ -287,6 +304,32 @@ $('go').addEventListener('click',()=>{
   if(innerWidth<900)$('fig').scrollIntoView({behavior:'smooth',block:'center'});
 });
 $('undo').addEventListener('click',()=>{state.log.pop();save();renderStats();drawTower();renderSteps()});
+
+const code=()=>'P11-'+btoa(unescape(encodeURIComponent(JSON.stringify({v:1,log:state.log}))));
+const bmsg=t=>{$('bmsg').textContent=t};
+function readCode(t){
+  t=t.trim().replace(/\s+/g,'');if(!t.startsWith('P11-'))throw 0;
+  const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));
+  if(!o||!Array.isArray(o.log))throw 0;
+  const ok=new Set(SETS.map(x=>x.id));
+  const log=o.log.filter(e=>e&&typeof e.d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.d)&&ok.has(e.set)).map(e=>({d:e.d,set:e.set}));
+  if(log.length!==o.log.length)throw 0;
+  return log;
+}
+$('bcopy').addEventListener('click',async()=>{
+  const c=code();$('rcode').value=c;
+  try{await navigator.clipboard.writeText(c);bmsg(`Respaldo copiado: ${state.log.length} bloques. Pégalo en un chat o en notas.`)}
+  catch(e){$('rcode').select();bmsg('Selecciona el código de arriba y cópialo.')}
+});
+if(navigator.share){$('bshare').hidden=false;$('bshare').addEventListener('click',()=>{navigator.share({title:'Respaldo Proyecto 11',text:code()}).catch(()=>{})})}
+let pending=null;
+$('rcode').addEventListener('input',()=>{pending=null;$('brest').textContent='Restaurar'});
+$('brest').addEventListener('click',()=>{
+  let log;try{log=readCode($('rcode').value)}catch(e){bmsg('Ese código no es válido. Revisa que esté completo y empiece con P11-.');return}
+  if(state.log.length&&pending!==log.length){pending=log.length;$('brest').textContent=`Reemplazar ${state.log.length} bloques por ${log.length}`;bmsg('Toca otra vez para confirmar.');return}
+  state.log=log.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);save();pending=null;$('brest').textContent='Restaurar';$('rcode').value='';
+  bmsg(`Listo: ${log.length} bloques restaurados.`);renderStats();drawTower();renderSteps();
+});
 
 cur=SETS.find(s=>s.id===suggest());
 countdown();renderSets();renderSteps();renderStats();drawTower();
